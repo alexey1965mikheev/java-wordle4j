@@ -1,0 +1,7 @@
+package ru.yandex.practicum.exceptions;
+
+public class SystemException extends Exception {
+    public SystemException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
