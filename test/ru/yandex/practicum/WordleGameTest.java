@@ -36,7 +36,7 @@ class WordleGameTest {
     }
 
     @Test
-    void correctGuessWinsTheGame() throws GameException {
+    void correctGuessWinsTheGame() {
         WordleGame game = newGame("герой", List.of("герой"));
 
         String pattern = game.makeGuess("герой");
@@ -47,7 +47,7 @@ class WordleGameTest {
     }
 
     @Test
-    void wrongGuessUsesOneAttempt() throws GameException {
+    void wrongGuessUsesOneAttempt() {
         WordleGame game = newGame("герой", List.of("гонец", "герой"));
 
         String pattern = game.makeGuess("гонец");
@@ -72,7 +72,7 @@ class WordleGameTest {
     }
 
     @Test
-    void guessAfterGameFinishedThrowsException() throws GameException {
+    void guessAfterGameFinishedThrowsException() {
         WordleGame game = newGame("герой", List.of("герой"));
         game.makeGuess("герой");
 
@@ -80,7 +80,7 @@ class WordleGameTest {
     }
 
     @Test
-    void hintFitsPreviousGuesses() throws GameException {
+    void hintFitsPreviousGuesses() {
         List<String> words = List.of("герой", "гонец", "книга");
         WordleGame game = newGame("герой", words);
 
@@ -96,7 +96,7 @@ class WordleGameTest {
     }
 
     @Test
-    void hintIsNullWhenGameIsFinished() throws GameException {
+    void hintIsNullWhenGameIsFinished() {
         WordleGame game = newGame("герой", List.of("герой"));
         game.makeGuess("герой");
 
@@ -104,7 +104,7 @@ class WordleGameTest {
     }
 
     @Test
-    void sixWrongGuessesMeansLoss() throws GameException {
+    void sixWrongGuessesMeansLoss() {
         List<String> words = List.of("герой", "гонец", "ветер", "слава", "книга", "арбуз", "банан");
         WordleGame game = newGame("герой", words);
 
@@ -118,5 +118,26 @@ class WordleGameTest {
         assertTrue(game.isFinished());
         assertFalse(game.isWon());
         assertEquals(0, game.getSteps());
+    }
+
+    @Test
+    void hintDecrementsRemainingCount() {
+        List<String> words = List.of("герой", "гонец", "книга");
+        WordleGame game = newGame("герой", words);
+        assertEquals(3, game.getHintsRemaining());
+        assertNotNull(game.getHint());
+        assertEquals(2, game.getHintsRemaining());
+    }
+
+    @Test
+    void hintReturnsNullWhenNoHintsLeft() {
+        List<String> words = List.of("герой", "гонец", "книга");
+        WordleGame game = newGame("герой", words);
+        game.getHint();
+        game.getHint();
+        game.getHint();
+        assertEquals(0, game.getHintsRemaining());
+        assertNull(game.getHint());
+        assertEquals(0, game.getHintsRemaining());
     }
 }

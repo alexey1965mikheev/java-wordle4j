@@ -19,8 +19,10 @@ import java.util.*;
 не забудьте про специальные типы исключений для игровых и неигровых ошибок
  */
 public class WordleGame {
+    private static final int MAX_HINTS = 3;
     private final String answer;            // Загаданное слово (правильный ответ)
     private int steps;                      // Оставшееся количество попыток (от 6 до 0)
+    private int hintsRemaining = MAX_HINTS;
     private WordleDictionary dictionary;    // Словарь, содержащий все допустимые слова
     private PrintWriter log;                // Логгер для записи событий
     private List<String> history = new ArrayList<>();   // Список введенных игроком слов
@@ -38,7 +40,7 @@ public class WordleGame {
         log.println("Загадано: " + answer);
     }
 
-    public String makeGuess(String word) throws GameException {
+    public String makeGuess(String word) {
         if (finished) {
             throw new GameException("Игра уже завершена.");
         }
@@ -46,8 +48,9 @@ public class WordleGame {
         if (w.length() != 5) {
             throw new GameException("Слово должно состоять из 5 букв.");
         }
-        if (!dictionary.contains(w))
+        if (!dictionary.contains(w)) {
             throw new WordNotFoundInDictionaryException(word);
+        }
         steps--;
         String hint = WordleDictionary.compareWords(answer, w);
         history.add(w);
@@ -64,8 +67,9 @@ public class WordleGame {
     }
 
     public String getHint() {
-        if (finished)
+        if (finished || hintsRemaining == 0) {
             return null;
+        }
         List<String> candidates = new ArrayList<>();    // Список кандидатов для подсказки
         for (String w : dictionary.getWords()) {
             if (history.contains(w) || usedHints.contains(w)) {
@@ -80,7 +84,8 @@ public class WordleGame {
         }
         String hint = candidates.get(random.nextInt(candidates.size())); // Получаем случайное слово из кандидатов
         usedHints.add(hint);    // Запоминаем, что это слово уже предлагалось
-        log.println("Подсказка: " + hint);
+        hintsRemaining--;       // Уменьшаем количество подсказок на 1
+        log.println("Подсказка: " + hint + ", осталось подсказок: " + hintsRemaining);
         return hint;
     }
 
@@ -110,5 +115,9 @@ public class WordleGame {
 
     public int getSteps() {
         return steps;
+    }
+
+    public int getHintsRemaining() {
+        return hintsRemaining;
     }
 }

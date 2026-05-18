@@ -31,12 +31,12 @@ public class Wordle {
         }
         try {
             WordleDictionaryLoader loader = new WordleDictionaryLoader(log);
-            WordleDictionary dictionary = loader.load("dictionary.txt");
+            WordleDictionary dictionary = loader.load("words_ru.txt");
             WordleGame game = new WordleGame(dictionary, log);
 
             Scanner scanner = new Scanner(System.in);
             System.out.println("Добро пожаловать в Wordle!");
-            System.out.println("Загадано слово из 5 букв. У Вас 6 попыток.");
+            System.out.println("Загадано слово из 5 букв. У Вас 6 попыток и 3 подсказки.");
             System.out.println("Введите слово или нажмите Enter для подсказки.");
 
             while (!game.isFinished()) {    // Цикл продолжается, пока игра не завершится
@@ -45,11 +45,16 @@ public class Wordle {
 
                 // Случай 1: пустой ввод, запрос подсказки
                 if (input.isEmpty()) {
-                    String hint = game.getHint();
-                    if (hint == null) {
-                        System.out.println("Вариантов не найдено.");
+                    if (game.getHintsRemaining() == 0) {
+                        System.out.println("Подсказки закончились.");
                     } else {
-                        System.out.println("Подсказка: " + hint);
+                        String hint = game.getHint();
+                        if (hint == null) {
+                            System.out.println("Вариантов не найдено.");
+                        } else {
+                            System.out.println("Подсказка: " + hint
+                                               + " (осталось подсказок: " + game.getHintsRemaining() + ")");
+                        }
                     }
                     continue;   // Возвращаемся в начало цикла, ход не тратится
                 }
@@ -88,3 +93,4 @@ public class Wordle {
         }
     }
 }
+
